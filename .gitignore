@@ -1,0 +1,4 @@
+**/aud/
+**/vid/
+**/frame_*.jpg
+__pycache__/

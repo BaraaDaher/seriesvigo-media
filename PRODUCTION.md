@@ -1,0 +1,30 @@
+# Episode production guide (for the AI production team)
+
+The office ("مكتب الفريق", artifact slug `a3035bdb-0e86-474d-9adc-eb3ca699304b`) queues a request; a production run writes the episode, renders it with `engine/build.py`, and publishes the MP4 here so the publishing desk (Omar) can schedule it on TikTok **after the owner approves**. Never publish to TikTok yourself.
+
+## Run
+```
+bash engine/setup.sh
+python3 engine/build.py episodes/<series>/ep<N> test   # writes a few frame_*.jpg: LOOK at them
+python3 engine/build.py episodes/<series>/ep<N> all    # ~3–4 min, writes episodes/<series>/ep<N>/<slug>.mp4
+```
+
+## episode.json
+See `episodes/khiar/ep1/episode.json` as the reference. Top level:
+- `slug` (ascii, e.g. `khiar_ep2`), `series`, `episode`, `header` (top banner, e.g. `عائلة الخيار · الحلقة ٢`), `end_cta`, `title_cast`: `[[charKey, x], ...]` (2–3 chars shown on the title card).
+- `chars`: `{key: {name, kind, base, light, dark, h, w, voice, pitch, speed, ...accessories}}`
+  - `kind`: `cuc` (capsule: cucumber, bottle, pencil, bread stick…), `tom` (round: tomato, orange, ball, egg…), `egg` (teardrop: eggplant, pear, onion…). Use `h`/`w` 280–520 / 140–300 (`tom`: h = w).
+  - colours: hex `base`, lighter `light`, darker `dark`.
+  - `voice`: `mb-ar1` (deep male) or `mb-ar2` (use pitch ≥1.3 for women/kids). `pitch` 0.8–1.6, `speed` 120–155.
+  - accessories (true/false): `mustache`, `lashes`, `flower`, `cap`, `bow`, `shades`.
+  - `nar` = narrator: `{name:'الراوي', kind:null, voice:'mb-ar1', pitch:1.0, speed:135}` — never in a cast.
+- `scenes`: list of `{id, bg, cast:{key:x}, lines:[[speaker, subtitle, tts, emotion, actions]], hide?, title?, subtitle?}`
+  - `bg`: `title` (first scene, needs `title`+`subtitle`), `fridge`, `drawer`, `night`, `end` (last scene, `title` e.g. `يتبع…`, `subtitle` = the cliff-hanger question).
+  - `cast` x between 150 and 930; at most 3 characters per scene, spaced ≥ 230 apart. A character entering uses a start x of 1400 with action `enter:<key>:<x>`.
+  - `subtitle`: what viewers read (≤ 90 chars, light Gulf dialect). `tts`: same line WITH full tashkeel so the voice pronounces it well.
+  - `emotion`: `happy`, `love`, `shock`, `angry`, `sly` (or null for the narrator).
+  - `actions`: `hearts`, `faint_end` (speaker faints after the line), `getup` (on a later line of the same scene, spoken by the fainted character), `enter:<key>:<x>`, `zoom:<key>` (dramatic push-in), `stinger` (dun-dun-dun; use on the cliff-hanger).
+  - `hide`: in a `night` scene, a character key drawn half-hidden behind a leaf (spying).
+- Length: 6–8 scenes, 24–32 lines, about 90–120 seconds. Family-friendly comedy; every series has love, betrayal and a birth/surprise across its 3 episodes; end each episode on a hook.
+
+Keep characters identical across episodes of a series (copy `chars` from the previous episode).
