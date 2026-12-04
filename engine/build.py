@@ -453,11 +453,11 @@ def build_audio():
         off += item['dur']
     for (o, d, mood) in segs:
         m = music(d, mood); fade = np.minimum(1, np.minimum(np.arange(len(m))/(SR*.3), (len(m)-np.arange(len(m)))/(SR*.3)))
-        j = int(o*SR); mus[j:j+len(m)] += m*fade*.5
+        j = int(o*SR); mus[j:j+len(m)] += m*fade*.38
     # duck the music under speech so every word is clear
     hop = SR//100; env = np.abs(voc[:len(voc)//hop*hop]).reshape(-1, hop).max(1) > .02
     env = np.convolve(env.astype(float), np.ones(30)/30, 'same'); env = np.clip(env*3, 0, 1)
-    duck = np.repeat(1-.72*env, hop); duck = np.pad(duck, (0, len(mus)-len(duck)), constant_values=1)
+    duck = np.repeat(1-.88*env, hop); duck = np.pad(duck, (0, len(mus)-len(duck)), constant_values=1)
     mix = mix + voc + mus*duck
     mix = mix[:int(total*SR)]; mix = mix/max(1, np.abs(mix).max()/.95)
     with wave.open(f'{OUT}/aud/mix.wav', 'wb') as w:

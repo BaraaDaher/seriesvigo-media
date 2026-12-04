@@ -9,6 +9,15 @@ python3 engine/build.py episodes/<series>/ep<N> test   # writes a few frame_*.jp
 python3 engine/build.py episodes/<series>/ep<N> all    # ~3–4 min, writes episodes/<series>/ep<N>/<slug>.mp4
 ```
 
+## Clear voices (required)
+The workspace cannot reach Microsoft's voice service, so voices are made on Baraa's PC (the office notifier runs `voices.py` with edge-tts):
+1. `python3 -I engine/voices_request.py episodes/<series>/ep<N> <series>_<N>_ > request.json`
+2. Commit it with `device_commit_files` (force) to `C:\Users\Examination Dep\Documents\GoldAI-PC\notify\voices\request.json`.
+3. Poll `...\notify\voices\status.txt` (stage it) every ~20 s, up to 5 min, until it reads `DONE <n>` and is newer than your commit.
+4. Stage every `...\notify\voices\out\<series>_<N>_<i>.mp3` (≤ 50 files per call), then render with
+   `VOICE_DIR=/mnt/user-data/uploads/GoldAI-PC/notify/voices/out VOICE_PREFIX=<series>_<N>_ python3 -I engine/build.py ... all`.
+Never publish an episode rendered with the robotic espeak fallback: if the PC is offline, stop and report it.
+
 ## episode.json
 See `episodes/khiar/ep1/episode.json` as the reference. Top level:
 - `slug` (ascii, e.g. `khiar_ep2`), `series`, `episode`, `header` (top banner, e.g. `عائلة الخيار · الحلقة ٢`), `end_cta`, `title_cast`: `[[charKey, x], ...]` (2–3 chars shown on the title card).
