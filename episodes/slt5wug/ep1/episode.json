@@ -1,5 +1,5 @@
 {
- "slug": "slt5wug_ep1",
+ "slug": "slt5wug_ep1_v2",
  "series": "حرب المطبخ",
  "episode": 1,
  "header": "حرب المطبخ · الحلقة ١",
@@ -85,7 +85,7 @@
    "id": "s0",
    "bg": "title",
    "title": "حرب المطبخ",
-   "subtitle": "الحلقة ١ · ضيف جديد في الدرج",
+   "subtitle": "الحلقة ١ · ضيف جديد",
    "cast": {},
    "lines": [
     [
@@ -198,8 +198,8 @@
    "id": "s3",
    "bg": "drawer",
    "cast": {
-    "fork": 230,
-    "spoon": 480,
+    "fork": 180,
+    "spoon": 460,
     "chop": 1400
    },
    "lines": [
@@ -216,7 +216,7 @@
      "مَساءُ الخَيْر. أَنا عِيدان، جاي مِنْ مَطْعَم بَعِيد",
      "sly",
      [
-      "enter:chop:780"
+      "enter:chop:770"
      ]
     ],
     [
@@ -248,9 +248,9 @@
    "id": "s4",
    "bg": "drawer",
    "cast": {
-    "spoon": 250,
-    "chop": 560,
-    "fork": 860
+    "spoon": 290,
+    "chop": 570,
+    "fork": 840
    },
    "lines": [
     [
