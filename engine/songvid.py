@@ -131,6 +131,6 @@ fg.append(f"[{last}]format=yuv420p[vout]")
 script = os.path.join(tmp, "fg.txt"); open(script, "w", encoding="utf-8").write(";\n".join(fg))
 subprocess.run(["ffmpeg", "-v", "error", "-y", *inp, "-filter_complex_script", script,
                 "-map", "[vout]", "-map", f"{A}:a", "-t", os.environ.get("SONGVID_T", f"{dur:.2f}"), "-r", "30",
-                "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-c:a", "aac", "-b:a", "192k",
+                "-c:v", "libx264", "-preset", "veryfast", "-crf", "26", "-maxrate", "3M", "-bufsize", "6M", "-c:a", "aac", "-b:a", "192k",
                 "-movflags", "+faststart", out], check=True)
 print("DONE", out, round(dur, 1), "s,", len(times), "lyric lines (animated)")
