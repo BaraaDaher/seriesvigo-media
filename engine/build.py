@@ -19,8 +19,20 @@ def read_wav(p):
         a = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
     return a
 
+VOICE_DIR = os.environ.get('VOICE_DIR')  # folder of neural voice clips: <prefix><i>.mp3
+VOICE_PREFIX = os.environ.get('VOICE_PREFIX', '')
+
 def tts(i, spk, text):
     c = CHARS[spk]; raw = f'{OUT}/aud/raw{i}.wav'; out = f'{OUT}/aud/l{i}.wav'
+    clip = os.path.join(VOICE_DIR, f'{VOICE_PREFIX}{i}.mp3') if VOICE_DIR else None
+    if clip and os.path.exists(clip):
+        # natural neural voice: trim silence, gentle EQ and compression for clear speech on phone speakers
+        if not os.path.exists(out) or os.path.getmtime(out) < os.path.getmtime(clip):
+            subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', clip, '-af',
+                'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.08,areverse,'
+                'highpass=f=80,equalizer=f=3000:t=q:w=1.2:g=3,acompressor=threshold=-18dB:ratio=3:attack=5:release=80,loudnorm=I=-14:TP=-1.0:LRA=7',
+                '-ac', '1', '-ar', str(SR), out], check=True)
+        return read_wav(out)
     if not os.path.exists(out):
         subprocess.run(['espeak-ng', '-v', c['voice'], '-s', str(c['speed']), '-w', raw, text], check=True, capture_output=True)
         p = c['pitch']
@@ -423,13 +435,13 @@ def render_scene(idx, item, frames_only=None):
     os.replace(tmp, f'{OUT}/vid/s{idx}.mp4')
 
 def build_audio():
-    total = sum(i['dur'] for i in TL); mix = np.zeros(int(total*SR)+SR)
+    total = sum(i['dur'] for i in TL); mix = np.zeros(int(total*SR)+SR); voc = np.zeros_like(mix); mus = np.zeros_like(mix)
     off = 0; segs = []
     for item in TL:
         mood = 'night' if item['sc']['bg'].startswith('night') else 'happy'
         segs.append((off, item['dur'], mood))
         for ln in item['lines']:
-            i = int((off+ln['t0'])*SR); a = ln['audio']; mix[i:i+len(a)] += a*.95
+            i = int((off+ln['t0'])*SR); a = ln['audio']; voc[i:i+len(a)] += a
             for ac in ln['acts']:
                 s = None; st = ln['t0']
                 if ac == 'faint_end': s = sfx('boing'); st = ln['t1']
@@ -441,7 +453,12 @@ def build_audio():
         off += item['dur']
     for (o, d, mood) in segs:
         m = music(d, mood); fade = np.minimum(1, np.minimum(np.arange(len(m))/(SR*.3), (len(m)-np.arange(len(m)))/(SR*.3)))
-        j = int(o*SR); mix[j:j+len(m)] += m*fade*.55
+        j = int(o*SR); mus[j:j+len(m)] += m*fade*.5
+    # duck the music under speech so every word is clear
+    hop = SR//100; env = np.abs(voc[:len(voc)//hop*hop]).reshape(-1, hop).max(1) > .02
+    env = np.convolve(env.astype(float), np.ones(30)/30, 'same'); env = np.clip(env*3, 0, 1)
+    duck = np.repeat(1-.72*env, hop); duck = np.pad(duck, (0, len(mus)-len(duck)), constant_values=1)
+    mix = mix + voc + mus*duck
     mix = mix[:int(total*SR)]; mix = mix/max(1, np.abs(mix).max()/.95)
     with wave.open(f'{OUT}/aud/mix.wav', 'wb') as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix*32767).astype(np.int16).tobytes())
