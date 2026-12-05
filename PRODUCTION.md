@@ -37,3 +37,12 @@ See `episodes/khiar/ep1/episode.json` as the reference. Top level:
 - Length: 6–8 scenes, 24–32 lines, about 90–120 seconds. Family-friendly comedy; every series has love, betrayal and a birth/surprise across its 3 episodes; end each episode on a hook.
 
 Keep characters identical across episodes of a series (copy `chars` from the previous episode).
+
+## Cinematic engine (made in Claude chat) — `engine/cinematic`
+Storybook-style 3D (three.js / WebGL) with Gemini voices and lip-sync. Reference: `episodes/tamatem-cinematic/tomato_family_dialogue.mp4` (46 s).
+- `timeline.json` = every cue (hops, shots, voice lines, titles) in one place; `main.js` = scene; `audio.py` = music + SFX + ducked voices; `tts.py` = Gemini TTS (needs `GEMINI_API_KEY` in a local `.env`, never committed; the workspace must allow `generativelanguage.googleapis.com`).
+- Build: `npm i three@0.170.0 @fontsource/cairo esbuild && python3 tts.py && python3 audio.py && node build.mjs && python3 stills.py 3,10,20 && python3 render.py 2`, then ffmpeg frames + `out/audio.wav` → MP4.
+- Series written for this engine: `episodes/harb-khodar/` (حرب الخضار والفواكه, 5 × 2 min).
+
+## Hand-off to Omar (publishing desk)
+Every finished video is committed here, then added to the office DB doc `media/videos` as `{title, url (raw.githubusercontent…/main/…), voice, posted:false}`. Omar prepares the TikTok post and sends it to Baraa for approval; nothing is published without that approval.
