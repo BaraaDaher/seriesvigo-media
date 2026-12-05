@@ -34,7 +34,7 @@ See `episodes/khiar/ep1/episode.json` as the reference. Top level:
   - `emotion`: `happy`, `love`, `shock`, `angry`, `sly` (or null for the narrator).
   - `actions`: `hearts`, `faint_end` (speaker faints after the line), `getup` (on a later line of the same scene, spoken by the fainted character), `enter:<key>:<x>`, `zoom:<key>` (dramatic push-in), `stinger` (dun-dun-dun; use on the cliff-hanger).
   - `hide`: in a `night` scene, a character key drawn half-hidden behind a leaf (spying).
-- Length: 6–8 scenes, 24–32 lines, about 90–120 seconds. Family-friendly comedy; every series has love, betrayal and a birth/surprise across its 3 episodes; end each episode on a hook.
+- Length: 6–8 scenes, 24–32 lines, about 90–120 seconds. Family-friendly comedy; a series is a long season (up to 30 episodes): keep love, betrayal and births/surprises coming across the season, every episode continues the previous one's cliff-hanger and ends on a new hook.
 
 Keep characters identical across episodes of a series (copy `chars` from the previous episode).
 
